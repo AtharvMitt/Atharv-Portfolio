@@ -1,0 +1,43 @@
+{
+  "name": "atharv-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"node --env-file-if-exists=.env.local --watch api/server.ts\" \"next dev\"",
+    "db:local": "mkdir -p .data && mongod --dbpath .data --bind_ip 127.0.0.1 --port 27027",
+    "api": "node --env-file-if-exists=.env.local api/server.ts",
+    "admin:password": "node --env-file-if-exists=.env.local api/password.ts",
+    "build": "next build",
+    "start": "concurrently -k -n api,web \"npm run api\" \"next start\"",
+    "check": "tsc --noEmit",
+    "test:integration": "node --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource/anton": "5.3.1",
+    "@fontsource/kalam": "5.3.1",
+    "@node-rs/argon2": "2.2.2",
+    "concurrently": "10.1.0",
+    "cookie": "1.1.1",
+    "express": "5.3.0",
+    "express-rate-limit": "8.7.6",
+    "mongodb": "7.10.1",
+    "next": "16.5.3",
+    "nodemailer": "11.4.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/node": "24.19.5",
+    "@types/nodemailer": "8.0.2",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3"
+  }
+}

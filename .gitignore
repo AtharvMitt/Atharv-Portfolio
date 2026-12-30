@@ -1,0 +1,10 @@
+node_modules/
+.next/
+.data/
+.env*
+!.env.example
+output/
+/Atharv_Mittal.pdf
+*.tsbuildinfo
+next-env.d.ts
+*.log

@@ -1,0 +1,51 @@
+name: atharv-portfolio
+
+services:
+  atharv-web:
+    build: .
+    init: true
+    restart: unless-stopped
+    environment:
+      MONGODB_URI: mongodb://portfolio:${MONGO_APP_PASSWORD:?Missing MongoDB app password}@mongo:27017/atharv_portfolio
+      SITE_ORIGIN: https://atharvmitt.tech
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_USER: ${SMTP_USER:-}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    # Dokploy adds the public proxy network and routes for this service.
+    networks: [private]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/portfolio').then(r => process.exit(r.ok ? 0 : 1))"]
+      start_period: 15s
+      interval: 30s
+      timeout: 7s
+      retries: 3
+
+  mongo:
+    image: mongo:8.0@sha256:409c6c0c62512e19f2b24460e17d5114ed147d555ef4b782d72c902cb816c81c
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Missing MongoDB admin password}
+      MONGO_INITDB_DATABASE: atharv_portfolio
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?Missing MongoDB app password}
+    networks: [private]
+    volumes:
+      - portfolio-data:/data/db
+      - ./deploy/mongo-init.js:/docker-entrypoint-initdb.d/portfolio.js:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand({ping: 1}).ok ? 0 : 1)"]
+      start_period: 20s
+      interval: 30s
+      timeout: 7s
+      retries: 3
+
+networks:
+  private:
+    internal: true
+
+volumes:
+  portfolio-data:
+    external: true
+    name: atharv-portfolio_portfolio-data
